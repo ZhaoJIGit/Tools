@@ -1,0 +1,38 @@
+# Build
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+*.user
+*.suo
+.vs/
+.vscode/
+
+# Test
+TestResults/
+coverage/
+*.coverage
+*.trx
+
+# Runtime data
+data/
+logs/
+*.db
+*.db-shm
+*.db-wal
+
+# Secrets / local config
+appsettings.*.local.json
+.env
+*.pfx
+*.key
+
+# Frontend
+web/node_modules/
+web/dist/
+web/.vite/
+web/coverage/
+
+# OS
+Thumbs.db
+.DS_Store

@@ -5,7 +5,7 @@
     xmlns:hc="https://handyorg.github.io/handycontrol"
     Title="{Binding Title}"
     Width="420"
-    Height="320"
+    Height="360"
     WindowStartupLocation="CenterOwner">
 
     <Grid Margin="20">
@@ -17,11 +17,20 @@
 
         <StackPanel>
 
-            <TextBlock Text="站点名称" />
-            <TextBox Margin="0,5,0,10" Text="{Binding Name}" />
+            <TextBlock Text="站点名称（从IIS加载）" />
+            <ComboBox
+                Margin="0,5,0,10"
+                DisplayMemberPath="Name"
+                IsEditable="False"
+                ItemsSource="{Binding IisSites}"
+                SelectedItem="{Binding SelectedIisSite, Mode=TwoWay}"
+                Text="{Binding Name, Mode=TwoWay}" />
 
             <TextBlock Text="站点地址" />
-            <TextBox Margin="0,5,0,10" Text="{Binding SitePath}" />
+            <TextBox
+                Margin="0,5,0,10"
+                IsReadOnly="True"
+                Text="{Binding SitePath}" />
 
             <TextBlock Text="文件路径" />
             <TextBox Margin="0,5,0,10" Text="{Binding FilePath}" />

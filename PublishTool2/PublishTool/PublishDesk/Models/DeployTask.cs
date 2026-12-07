@@ -51,4 +51,10 @@ namespace PublishDesk.Models
 
         public string Status { get; set; }
     }
+    public class IisSiteInfo
+    {
+        public string Name { get; set; }
+        public string PhysicalPath { get; set; }
+        public string AppPoolName { get; set; }
+    }
 }

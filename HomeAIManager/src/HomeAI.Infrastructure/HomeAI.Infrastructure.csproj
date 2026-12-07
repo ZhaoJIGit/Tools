@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HomeAI.Domain\HomeAI.Domain.csproj" />
+    <ProjectReference Include="..\HomeAI.Devices\HomeAI.Devices.csproj" />
+    <ProjectReference Include="..\HomeAI.HomeState\HomeAI.HomeState.csproj" />
+    <ProjectReference Include="..\HomeAI.Automation\HomeAI.Automation.csproj" />
+    <ProjectReference Include="..\HomeAI.Ai\HomeAI.Ai.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,4 @@
+下载VMware
+下载home assistant OS
+启动后 安装Terminal & SSH
+然后 启动xiaomi集成授权

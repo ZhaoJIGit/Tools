@@ -1,8 +1,11 @@
 ﻿using PublishDesk.Models;
 using System;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Threading;
 
 public class AddSiteViewModel : INotifyPropertyChanged
 {
@@ -22,6 +25,26 @@ public class AddSiteViewModel : INotifyPropertyChanged
     public string FilePath { get; set; }
 
     public SiteModel Original { get; }
+
+    public ObservableCollection<IisSiteInfo> IisSites { get; } = new();
+
+    private IisSiteInfo _selectedIisSite;
+    public IisSiteInfo SelectedIisSite
+    {
+        get => _selectedIisSite;
+        set
+        {
+            _selectedIisSite = value;
+            if (value != null)
+            {
+                Name = value.AppPoolName;
+                SitePath = value.PhysicalPath;
+                OnPropertyChanged(nameof(Name));
+                OnPropertyChanged(nameof(SitePath));
+            }
+            OnPropertyChanged(nameof(SelectedIisSite));
+        }
+    }
 
     #endregion
 
@@ -62,15 +85,44 @@ public class AddSiteViewModel : INotifyPropertyChanged
         if (mode == EditMode.Edit && site != null)
         {
             Original = site;
-
             Name = site.Name;
             SitePath = site.SitePath;
             FilePath = site.FilePath;
         }
 
         SaveCommand = new RelayCommand(async () => await SaveAsync());
-
         CancelCommand = new RelayCommand(Cancel);
+
+        _ = LoadIisSitesAsync();
+    }
+
+    private async Task LoadIisSitesAsync()
+    {
+        try
+        {
+            var sites = await ApiClient.GetAsync<System.Collections.Generic.List<IisSiteInfo>>("/api/Publish/GetIisSites");
+            if (sites == null) return;
+
+            IisSites.Clear();
+            foreach (var s in sites)
+                IisSites.Add(s);
+
+            if (Mode == EditMode.Edit && !string.IsNullOrEmpty(Name))
+            {
+                // 延迟设置选中项
+                await Dispatcher.CurrentDispatcher.InvokeAsync(() =>
+                {
+                    if (Mode == EditMode.Edit && !string.IsNullOrEmpty(Name))
+                    {
+                        var match = IisSites.FirstOrDefault(x => x.AppPoolName == Name);
+                        SelectedIisSite = match;
+                    }
+                });
+            }
+        }
+        catch
+        {
+        }
     }
 
     #region 保存（核心）
@@ -87,7 +139,8 @@ public class AddSiteViewModel : INotifyPropertyChanged
                 {
                     Name = Name,
                     SitePath = SitePath,
-                    FilePath = FilePath
+                    FilePath = FilePath,
+                    IsSelected = false
                 };
 
                 // 提交新增
@@ -98,7 +151,7 @@ public class AddSiteViewModel : INotifyPropertyChanged
                 Original.Name = Name;
                 Original.SitePath = SitePath;
                 Original.FilePath = FilePath;
-
+                Original.IsSelected = false;
                 // 提交编辑
                 await ApiClient.PostAsync(
                     $"/api/Publish/UpdateSite",

@@ -129,7 +129,7 @@ public static class ApiClient
     public static async Task<T> UploadAsync<T>(
         string url,
         string filePath,
-        string siteId)
+        string siteId) where T : class
     {
         try
         {
@@ -206,7 +206,7 @@ public static class ApiClient
     private static async Task<T> UploadLargeFileAsync<T>(
         string url,
         string filePath,
-        string siteId)
+        string siteId) where T : class
     {
         using var form = new MultipartFormDataContent();
 
@@ -261,7 +261,7 @@ public static class ApiClient
         string siteId,
         Action<string, LogType> onLog = null,
         Action<int, int, int> onChunkComplete = null,
-        int chunkSizeMB = 10)
+        int chunkSizeMB = 10) where T : class
     {
         var chunkSize = chunkSizeMB * 1024 * 1024;
         var fileInfo = new FileInfo(filePath);
@@ -312,9 +312,15 @@ public static class ApiClient
             onLog?.Invoke("所有分片上传完成，正在合并文件...", LogType.Info);
             onLog?.Invoke($"uploadId  {uploadId},siteId {siteId}", LogType.Info);
 
-            var result = await PostAsync<T>("/api/Publish/complete", new { UploadId = uploadId, SiteId= siteId });
+            var result = await PostAsync<CompleteUploadResponse>("/api/Publish/complete", new { UploadId = uploadId, SiteId = siteId });
+            if (result != null && !result.Success)
+            {
+                onLog?.Invoke($"上传失败: {result.Message}", LogType.Error);
+                await CancelUploadAsync(uploadId);
+                throw new Exception(result.Message);
+            }
             onLog?.Invoke("合并完成，上传成功！", LogType.Success);
-            return result;
+            return result as T ?? default;
         }
         catch (Exception ex)
         {
@@ -393,6 +399,7 @@ public class InitiateUploadResponse
 public class CompleteUploadResponse
 {
     public bool Success { get; set; }
+    public string Message { get; set; }
     public string FileName { get; set; }
     public string FileUrl { get; set; }
 }

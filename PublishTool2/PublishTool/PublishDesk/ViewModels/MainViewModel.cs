@@ -155,6 +155,12 @@ public class MainViewModel : INotifyPropertyChanged
     }
     private async Task UploadZip()
     {
+        if (SelectedSite == null)
+        {
+            MessageBox.Show("请先选择一个站点");
+            return;
+        }
+
         var dlg = new Microsoft.Win32.OpenFileDialog
         {
             Filter = "ZIP文件|*.zip"
@@ -201,6 +207,11 @@ public class MainViewModel : INotifyPropertyChanged
 
     private async Task Upload()
     {
+        if (SelectedSite == null)
+        {
+            MessageBox.Show("请先选择一个站点");
+            return;
+        }
         var dlg = new Microsoft.Win32.OpenFileDialog
         {
             Filter = "ZIP文件|*.zip"
@@ -510,31 +521,22 @@ public class MainViewModel : INotifyPropertyChanged
             Owner = Application.Current.MainWindow
         };
 
-        vm.PropertyChanged += (s, e) =>
+                        vm.PropertyChanged += async (s, e) =>
         {
             if (e.PropertyName == nameof(vm.DialogResult))
             {
                 if (vm.DialogResult == true)
                 {
-                    // Add 模式才新增
                     if (mode == EditMode.Add)
                     {
-                        var newSite = new SiteModel
-                        {
-                            Name = vm.Name,
-                            SitePath = vm.SitePath,
-                            FilePath = vm.FilePath
-                        };
-
-                        Sites.Add(newSite);
-                        AttachSite(newSite);
-
-                        AdddLog(new LogItem() { Message = $"[{DateTime.Now:HH:mm:ss}] 添加站点 {newSite.Name}" });
+                        AdddLog(new LogItem() { Message = $"[{DateTime.Now:HH:mm:ss}] 添加站点 {vm.Name}" });
                     }
                     else
                     {
-                        AdddLog(new LogItem() { Message = $"[{DateTime.Now:HH:mm:ss}] 编辑站点 {site.Name}" });
+                        AdddLog(new LogItem() { Message = $"[{DateTime.Now:HH:mm:ss}] 修改站点 {vm.Name}" });
                     }
+
+                    await LoadSitesAsync();
 
                     win.DialogResult = true;
                     win.Close();

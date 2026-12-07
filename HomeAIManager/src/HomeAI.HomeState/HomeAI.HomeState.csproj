@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\HomeAI.Devices\HomeAI.Devices.csproj" />
+  </ItemGroup>
+
+</Project>

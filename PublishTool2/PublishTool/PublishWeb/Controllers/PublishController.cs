@@ -165,22 +165,8 @@ namespace PublishWeb.Controllers
                 // 清空目标目录
                 ClearDirectory(extractPath);
 
-                // 复制临时目录到目标目录
-                foreach (var entry in Directory.GetFileSystemEntries(tempDir))
-                {
-                    var name = Path.GetFileName(entry);
-                    var target = Path.Combine(extractPath, name);
-                    if (Directory.Exists(entry))
-                    {
-                        Directory.Move(entry, target);
-                    }
-                    else
-                    {
-                        System.IO.File.Move(entry, target);
-                    }
-                }
-
-                // 清理临时目录
+                // 跨卷无法用 Move，改用复制+删除
+                IisHelper.CopyDirectory(tempDir, extractPath, null);
                 try { Directory.Delete(tempDir, true); } catch { }
 
                 // 🚀 4. 删除ZIP
@@ -248,6 +234,20 @@ namespace PublishWeb.Controllers
 
 
 
+        [HttpGet("GetIisSites")]
+        public IActionResult GetIisSites()
+        {
+            try
+            {
+                var sites = IisHelper.GetSites();
+                return Ok(sites);
+            }
+            catch (Exception ex)
+            {
+                return Ok(new List<IisSiteInfo>());
+            }
+        }
+
         /// <summary>
         /// 1. 初始化上传
         /// </summary>
@@ -300,7 +300,7 @@ namespace PublishWeb.Controllers
         /// 3. 完成上传，合并文件
         /// </summary>
         [HttpPost("complete")]
-        public async Task<ActionResult<object>> CompleteUpload([FromBody] CompleteUploadRequest request)
+        public async Task<object> CompleteUpload([FromBody] CompleteUploadRequest request)
         {
             try
             {
@@ -309,7 +309,7 @@ namespace PublishWeb.Controllers
                 var site = sites.FirstOrDefault(x => x.Id == request.SiteId);
                 if (site == null)
                 {
-                    return BadRequest(new { error = "站点不存在" });
+                    return new { success = false, message = "站点不存在" };
                 }
 
                 var zipPath = await _uploadService.CompleteUploadAsync(request.UploadId);
@@ -329,20 +329,8 @@ namespace PublishWeb.Controllers
 
                 ClearDirectory(extractPath);
 
-                foreach (var entry in Directory.GetFileSystemEntries(tempDir))
-                {
-                    var name = Path.GetFileName(entry);
-                    var target = Path.Combine(extractPath, name);
-                    if (Directory.Exists(entry))
-                    {
-                        Directory.Move(entry, target);
-                    }
-                    else
-                    {
-                        System.IO.File.Move(entry, target);
-                    }
-                }
-
+                // 跨卷无法用 Move，改用复制+删除
+                IisHelper.CopyDirectory(tempDir, extractPath, null);
                 try { Directory.Delete(tempDir, true); } catch { }
 
                 // 🚀 4. 删除ZIP
@@ -370,7 +358,7 @@ namespace PublishWeb.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, $"完成上传失败: {request.UploadId}");
-                return BadRequest(new { error = ex.Message });
+                return new { success = false, message = ex.Message };
             }
         }
 

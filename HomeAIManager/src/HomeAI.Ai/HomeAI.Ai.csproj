@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Http" />
+    <PackageReference Include="Microsoft.Extensions.Options" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HomeAI.Devices\HomeAI.Devices.csproj" />
+    <ProjectReference Include="..\HomeAI.HomeState\HomeAI.HomeState.csproj" />
+    <ProjectReference Include="..\HomeAI.Automation\HomeAI.Automation.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -93,6 +93,12 @@ namespace PublishWeb.Models
         public string UploadId { get; set; }
     }
 
+    public class IisSiteInfo
+    {
+        public string Name { get; set; }
+        public string PhysicalPath { get; set; }
+        public string AppPoolName { get; set; }
+    }
     public class UploadProgress
     {
         public string UploadId { get; set; }

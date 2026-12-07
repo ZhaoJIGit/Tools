@@ -188,6 +188,24 @@ namespace PublishWeb.Helper
             log?.Invoke($" 拷贝文件完成 {files.Count()}", LogType.Info);
 
         }
+        public static List<IisSiteInfo> GetSites()
+        {
+            var result = new List<IisSiteInfo>();
+            using var serverManager = new ServerManager();
+            foreach (var site in serverManager.Sites)
+            {
+                var app = site.Applications.FirstOrDefault();
+                var vdir = app?.VirtualDirectories.FirstOrDefault();
+                var physicalPath = vdir?.PhysicalPath ?? "";
+                result.Add(new IisSiteInfo
+                {
+                    Name = site.Name,
+                    PhysicalPath = physicalPath,
+                    AppPoolName = app?.ApplicationPoolName ?? ""
+                });
+            }
+            return result;
+        }
     }
 
 
